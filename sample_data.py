@@ -1,8 +1,9 @@
 """Three years of fictional recurring appointments for the public NearNext demo.
 
-All client names and locations are invented. Locations use Manhattan cross streets,
-not private residences or exact client addresses. The schedule begins on the selected
-demo start date and runs for three years so visitors can explore different days.
+All client names are invented first-name/last-initial combinations. Locations use
+Manhattan cross streets rather than private residences or exact client addresses.
+Appointments are intentionally staggered: many are 30-minute visits followed by
+travel, admin, or rest gaps, so the map and nearby-opening tools have useful examples.
 """
 
 from datetime import date, timedelta
@@ -14,20 +15,26 @@ import nearnext_geo as geo
 SAMPLE_START = "E 75th St & 2nd Ave"
 
 # (client, start, minutes, cross street, notes, flexibility, weekdays: Mon=0)
-# Deliberately varied across neighborhoods, times, and repeat patterns.
+# The day has several short visits with realistic buffers between them.
 _PATTERN = [
-    ("Okafor household", "08:00", 45, "E 73rd St & 2nd Ave", "Weekly household check-in", "Fixed", (0, 2, 4, 6)),
-    ("Lindqvist office", "09:00", 60, "E 84th St & York Ave", "Admin and filing", "±30 min", (0, 2, 4)),
-    ("Ramos studio", "10:30", 90, "E 85th St & 3rd Ave", "Tech setup and troubleshooting", "±30 min", (1, 3)),
-    ("Bennett residence", "12:00", 60, "E 86th St & 1st Ave", "Home office organizing", "±15 min", (0, 1, 3, 5)),
-    ("Park & Vega", "14:00", 45, "E 79th St & 1st Ave", "Bookkeeping drop-off", "±15 min", (0, 2, 4, 5)),
-    ("Cho household", "17:00", 30, "E 90th St & 2nd Ave", "Evening visit", "Fixed", (1, 3, 5, 6)),
-    ("Delaney gallery", "11:30", 60, "W 75th St & West End Ave", "Inventory and event prep", "±30 min", (5, 6)),
-    ("Rivera family", "18:00", 45, "E 81st St & Lexington Ave", "Household errands", "±15 min", (1, 3, 5, 6)),
-    ("Morgan workspace", "08:30", 60, "E  Madison St & 2nd Ave", "Workspace reset", "±30 min", (1, 4)),
-    ("Patel household", "13:00", 45, "E 68th St & Madison Ave", "Weekly appointment", "±15 min", (0, 3)),
-    ("Ellis & Co.", "15:30", 75, "E 34th St & Park Ave", "Office support", "±30 min", (1, 2, 4)),
-    ("Foster residence", "16:00", 30, "E 96th St & Lexington Ave", "Afternoon check-in", "Fixed", (0, 2, 5)),
+    ("Maya R.", "08:00", 30, "E 73rd St & 2nd Ave", "Morning check-in", "Fixed", (0, 1, 2, 3, 4)),
+    ("Oliver K.", "09:00", 30, "E 76th St & 3rd Ave", "Regular visit", "±15 min", (0, 2, 4)),
+    ("Sofia M.", "10:15", 30, "E 81st St & York Ave", "Weekly appointment", "±30 min", (1, 3, 5)),
+    ("Theo B.", "11:15", 30, "E 84th St & 2nd Ave", "Home support", "±15 min", (0, 1, 3, 4)),
+    ("Nina C.", "12:30", 30, "E 79th St & Lexington Ave", "Midday check-in", "Fixed", (0, 2, 4, 5)),
+    ("Leo D.", "13:30", 30, "E 86th St & 1st Ave", "Regular visit", "±30 min", (1, 2, 3, 5)),
+    ("Ava P.", "14:45", 30, "E 68th St & Madison Ave", "Afternoon appointment", "±15 min", (0, 2, 4)),
+    ("Ethan S.", "15:45", 30, "E 90th St & 2nd Ave", "Afternoon check-in", "Fixed", (1, 3, 4, 5)),
+    ("Isla T.", "17:00", 30, "E 82nd St & 3rd Ave", "Early evening visit", "±15 min", (0, 1, 2, 3, 4)),
+    ("Lucas W.", "18:00", 30, "E 72nd St & York Ave", "Evening appointment", "±30 min", (1, 3, 5)),
+    ("Zoe H.", "08:30", 30, "E 65th St & 1st Ave", "Morning visit", "±15 min", (1, 3)),
+    ("Caleb F.", "10:00", 45, "E 34th St & Park Ave", "Office support", "±30 min", (0, 2, 4)),
+    ("Amara J.", "11:45", 30, "E 96th St & Lexington Ave", "Regular check-in", "Fixed", (0, 2, 5)),
+    ("Finn L.", "13:00", 30, "E 87th St & Madison Ave", "Midday visit", "±15 min", (1, 3, 5)),
+    ("Ruby G.", "14:15", 30, "W 75th St & West End Ave", "West Side appointment", "±30 min", (0, 4, 6)),
+    ("Miles N.", "15:30", 30, "E 57th St & 2nd Ave", "Afternoon visit", "±15 min", (1, 3, 6)),
+    ("Ivy A.", "16:45", 30, "E 70th St & Park Ave", "Late-day appointment", "Fixed", (0, 2, 4)),
+    ("Jasper E.", "18:15", 30, "E 88th St & York Ave", "Evening check-in", "±30 min", (2, 4, 6)),
 ]
 
 
