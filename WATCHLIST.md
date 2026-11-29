@@ -1,0 +1,72 @@
+# NearNext watchlist
+
+A running tab of what could go wrong and what to improve. Newest first within each section.
+Updated with each change to the app.
+
+## ⚠️ Watch closely (could cause real problems)
+
+1. **Appointments disappear on refresh.** Data lives only in the open browser tab. Refreshing,
+   closing the tab, an app update, or Streamlit putting the app to sleep clears it. *Workaround:* keep your
+   CSV handy and download the day's schedule after changes. *Fix:* private saved storage (needs a login so
+   only you can see your clients).
+2. **The app link is public.** Anyone with the link can open NearNext. They can't see your appointments
+   (each visitor gets an empty session), but don't post the link publicly until there's a login.
+   *Check:* Streamlit › Manage app › Settings › Sharing. Never put real client files in the GitHub repo or the
+   built-in sample — use your own CSV upload instead.
+3. **Client addresses leave the app for lookup.** The street and ZIP (not apartment numbers) go to NYC
+   Planning's GeoSearch to place them on the map. Fine for a city service, but worth knowing.
+4. **About a third of Rover visits have no address.** Those visits can't go on the map, walking times to
+   them count as 15 minutes, and openings near them can't be checked. *Fix:* fill addresses in the CSV, or
+   add a "client address book" so each client's address is entered once.
+5. **Overlapping visits.** Rover sometimes lists two visits at the same time (e.g. Euphy and Merlot Molly
+   at 9:00). NearNext marks the walk between them "Tight" but doesn't ask which comes first.
+
+6a. **Shared links can be forwarded.** A client link shows blocks and times for one day (no names or
+   addresses), but anyone holding it can see that. Share only with people you'd tell in person; make a
+   new link each day. Old links keep working because everything is inside the link itself.
+6b. **Weather comes from the National Weather Service** for Central Park, refreshed every 30 minutes.
+   If the service is down, the rain strip just doesn't show. Forecasts cover about 7 days.
+
+6c. **Using the free app for your own paid work.** Streamlit's free hosting is meant for non-business use. Using
+   the public demo as your personal day planner is a gray area; the cleanest option is running NearNext on your
+   own computer (free) or moving it to low-cost hosting if you rely on it daily.
+
+## 🔍 Accuracy limits
+
+6. **Walking times are estimates.** They follow the street grid at your chosen pace plus 3 minutes for
+   doors. They don't know about construction, weather, park paths, or slow elevators.
+7. **Cross streets work best from 14th to 125th St.** Below 14th (the Village, downtown) the grid bends;
+   use full addresses there.
+8. **Walking only.** No bus or subway times yet.
+9. **"Nearby openings" still uses neighborhood, not walking time.** The newer *New client inquiry* is more
+   accurate; the two should eventually become one.
+10. **Free Streamlit apps go to sleep** after a few days without visits. The first visit after that takes
+    a minute to wake up (and starts with empty data — see #1).
+
+## ✨ Ideas to improve
+
+- **Sign in + saved data** (together): needed before the owner view can remember clients between visits.
+  Streamlit supports Google sign-in; it takes a one-time setup in Google Cloud.
+- **Link expiry**: optionally make shared links stop working after the day ends.
+
+- **Client address book**: save each client's address, flexibility and notes once; reuse for every visit.
+- **Move the most-used controls out of the side panel on iPhone** (start point, import), since the panel is
+  hidden behind the › arrow.
+- **Transit times** from free MTA data, for longer hops (e.g. Upper East Side → Upper West Side).
+- **Suggest a better order** for the day when visits are flexible.
+- **Text a client** an arrival time from the "now" card.
+- **Weekly view**: a strip of seven small maps.
+
+## ✅ Recently fixed
+
+- Add visits one by one (with repeats), many at once in a paste-in table, or import calendar (.ics) files directly (2026-11-29).
+- NearNext is a portfolio demo: general clients (not pets), and `?demo=1` opens it with the sample week loaded (2026-11-29).
+- Map now follows the slider while you drag; hourly rain and temperature from the National Weather Service (2026-11-28).
+- Client share links: block-level places and open windows only, checked to contain no names or addresses (2026-11-28).
+- Block wording reads the house number (230 E 73rd → 73rd St between 2nd & 3rd), not just the map estimate (2026-11-28).
+- Added **Try it with sample data**: a made-up week (invented names, cross streets only) so the public link never shows real clients (2026-11-28).
+- Re-uploading the same CSV no longer re-imports it on every click (2026-11-28).
+- "Today" used the server's UTC clock and switched to tomorrow after 7 PM New York time (2026-11-28).
+- Map was blank on laptop and iPhone; NearNext now draws its own map (2026-11-28).
+- App crashed after an update until rebooted; updates now load without a reboot (2026-11-28).
+- Suggested schedule shifts could make you late for the next visit; shifts now check both neighbors (2026-11-28).
