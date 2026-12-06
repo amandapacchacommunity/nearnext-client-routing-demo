@@ -65,6 +65,8 @@ _ICON_PATHS = {
     "people": '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.5 14.6c2.4.1 4.2 1.4 4.8 4"/>',
     "map": '<path d="M4 6.5 9 4.5l6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
     "note": '<path d="M6 4.5h9l3 3v12H6z"/><path d="M9 11h6M9 14.5h4"/>',
+    "save": '<path d="M5 4.5h11l3 3v12H5z"/><path d="M8 4.5v4.5h7V4.5"/><rect x="8" y="13" width="8" height="6.5" rx="1"/>',
+    "edit": '<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="m12.5 7.5 4 4"/>',
 }
 
 
@@ -288,6 +290,7 @@ button:active {{ transform: translateY(1px); }}
 .nn-faint {{ color: var(--nn-muted); font-style: italic; }}
 .nn-tag {{ display:inline-block; margin-left:.45rem; vertical-align: 2px; font-size:.62rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:.12rem .45rem; border-radius:999px; border:1px solid var(--nn-line); color: var(--nn-ink-soft); background: var(--nn-paper); }}
 .nn-tag-steady {{ color: var(--nn-copper); border-color:#E7C9B6; background: var(--nn-copper-wash); }}
+.nn-tag-unplaced {{ color:#8A2E1F; border-color:#E9B8AC; background:#FBEAE5; }}
 .nn-tag-flex {{ color: var(--nn-juniper); border-color:#C9DAD1; background: var(--nn-juniper-wash); }}
 
 /* ---------- Map ---------- */
@@ -674,6 +677,7 @@ def how_to() -> str:
         ("import", "Bring in your schedule", "Upload a CSV or calendar file in the side panel, add one visit (it can repeat), or paste many at once."),
         ("start", "Set where you start", "Home, a temporary stay, or a cross street like E 80th &amp; York."),
         ("route", "Read your day", "The map shows every stop and walk. Drag the time slider to look ahead; tap Now to come back."),
+        ("edit", "Change and save", "Fix or remove a visit under Find and change visits, then tap Save my work to keep a copy."),
         ("inquiry", "Check a new client", "Type their cross street in New client inquiry to see where a visit fits on foot."),
     ]
     items = "".join(f'<li><span class="nn-howto-ico">{icon(ic, 16)}</span><div><b>{t}</b><span>{d}</span></div></li>'

@@ -15,6 +15,11 @@ A lightweight client-day planner prototype built with Streamlit.
 
 ## Current prototype
 
+- **Save my work:** one button downloads every visit as a CSV; import it next time to pick up where you left off. A reminder appears when you have unsaved changes.
+- **Remembered clients:** pick a client you've added before from the drop-down and their address, usual time, length, flexibility and notes fill in. Pasted rows and imports with a blank address get it filled in for known clients.
+- **Find and change visits:** narrow the list by client, neighborhood, dates, search text or missing address; pick a visit; change only what you want, for that visit or for this and later visits for that client; or remove it.
+- **Not on map flag:** any address NearNext couldn't find is named under the map and tagged in the day list, with how to fix it. Addresses typed without commas, and Brooklyn, Queens, Bronx and Staten Island addresses, now look up correctly.
+- **Map first:** the day's map sits right under the date picker; the day's numbers follow it.
 - Add appointments with client, date, time, duration, address, neighborhood, notes, and flexibility.
 - Set a temporary starting point for the day (address or cross street, e.g. "E 80th & York").
 - **Add appointments three ways:** one at a time (with **Repeat**: every day, weekdays, weekly or every 2 weeks until a date, on any days of the week you pick, e.g. Tue and Thu), **Several at once** in a table you can type or paste spreadsheet rows into, or **import** a CSV or calendar file (.ics from Google Calendar, Rover, Apple Calendar or Outlook; repeats expanded up to 120 days ahead).
@@ -42,6 +47,12 @@ A lightweight client-day planner prototype built with Streamlit.
 - Walking time follows the street grid (up the avenue, then across the street) at the chosen pace,
   plus 3 minutes for doors and elevators. Stops without an address count as 15 minutes and are marked "unknown".
 - The map is drawn by NearNext itself (`map_svg.py`): the Manhattan street grid, Central Park, the rivers, your stops and the walking route, in brand colors. No map service, API key, or graphics acceleration needed, so it works on any phone or laptop.
+
+## Tests
+
+The planning logic has no Streamlit dependency and can be checked on its own:
+
+`python test_records.py` (or `python -m pytest -q`)
 
 ## Design
 

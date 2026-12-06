@@ -157,17 +157,41 @@ ZIP_NEIGHBORHOODS = {
 }
 
 
+_BOROUGHS = {"brooklyn": "Brooklyn", "queens": "Queens", "bronx": "Bronx", "the bronx": "Bronx",
+             "staten island": "Staten Island", "manhattan": "Manhattan"}
+# Where the street part of a comma-less address ends: a city/borough name, "NY", or a ZIP.
+# "New York Ave" and the like are streets, so a street word right after the name doesn't count.
+_CITY_TAIL = re.compile(
+    r"\s+(?:(?:new york(?: city)?|nyc|manhattan|brooklyn|queens|(?:the )?bronx|staten island)"
+    r"(?!\s+(?:ave|avenue|av|st|street|blvd|boulevard|pl|place|rd|road|ter|terrace)\b)|ny\b|\d{5}\b).*$",
+    re.I)
+
+
 def clean_address(address: str) -> str:
-    """Drop apartment/unit parts that confuse address lookups."""
+    """Street + borough/ZIP in the form GeoSearch reads best. Apartment and unit parts are dropped.
+
+    Handles addresses typed with or without commas ("217 E 85th St New York NY 10028"), and keeps
+    Brooklyn, Queens, the Bronx and Staten Island instead of assuming Manhattan.
+    """
     if not address:
         return ""
-    parts = [p.strip() for p in str(address).split(",") if p.strip()]
+    address = re.sub(r"\s+", " ", str(address)).strip()
+    parts = [p.strip() for p in address.split(",") if p.strip()]
     if not parts:
         return ""
-    street = re.sub(r"\s*(#\s*\S+|\b(apt|unit|suite|ste|fl|floor)\.?\s*\S+)", "", parts[0], flags=re.I).strip()
+    if len(parts) > 1:
+        street, rest = parts[0], ", ".join(parts[1:])
+    else:
+        m = _CITY_TAIL.search(parts[0])
+        street, rest = (parts[0][:m.start()], parts[0][m.start():]) if m else (parts[0], "")
+    street = re.sub(r"\s*(#\s*\S+|\b(apt|unit|suite|ste|fl|floor)\b\.?\s*\S+)", "", street, flags=re.I).strip()
+    if not street:
+        return ""
+    borough = next((name for key, name in _BOROUGHS.items() if re.search(rf"\b{key}\b", rest, re.I)), "")
     zip_match = re.search(r"\b\d{5}\b", address)
-    tail = f", New York, NY {zip_match.group(0)}" if zip_match else ", Manhattan, New York, NY"
-    return street + tail
+    if zip_match:
+        return f"{street}, {borough or 'New York'}, NY {zip_match.group(0)}"
+    return f"{street}, {borough or 'Manhattan'}, New York, NY"
 
 
 class LookupUnavailable(Exception):
