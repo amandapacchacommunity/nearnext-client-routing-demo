@@ -6,8 +6,8 @@ Updated with each change to the app.
 ## ⚠️ Watch closely (could cause real problems)
 
 1. **Appointments disappear on refresh.** Data lives only in the open browser tab. Refreshing,
-   closing the tab, an app update, or Streamlit putting the app to sleep clears it. *Workaround:* keep your
-   CSV handy and download the day's schedule after changes. *Fix:* private saved storage (needs a login so
+   closing the tab, an app update, or Streamlit putting the app to sleep clears it. *Workaround:* use
+   **Save my work** (a reminder shows when there are unsaved changes) and import the file next time. *Fix:* private saved storage (needs a login so
    only you can see your clients).
 2. **The app link is public.** Anyone with the link can open NearNext. They can't see your appointments
    (each visitor gets an empty session), but don't post the link publicly until there's a login.
@@ -49,7 +49,7 @@ Updated with each change to the app.
   Streamlit supports Google sign-in; it takes a one-time setup in Google Cloud.
 - **Link expiry**: optionally make shared links stop working after the day ends.
 
-- **Client address book**: save each client's address, flexibility and notes once; reuse for every visit.
+- **Client address book**: done as a drop-down built from past visits; a separate editable client list could come next.
 - **Move the most-used controls out of the side panel on iPhone** (start point, import), since the panel is
   hidden behind the › arrow.
 - **Transit times** from free MTA data, for longer hops (e.g. Upper East Side → Upper West Side).
@@ -59,6 +59,10 @@ Updated with each change to the app.
 
 ## ✅ Recently fixed
 
+- Save my work, remembered clients with a drop-down, find-and-change visits (this or later visits), map first (2026-12-05).
+- Addresses NearNext can't find are named under the map and tagged "Not on map" instead of vanishing (2026-12-05).
+- Addresses without commas, other boroughs, and streets like Steinway or Flatbush (read as "Ste"/"Fl" units) now look up correctly (2026-12-05).
+- CSV times like 9:30 AM and dates like 12/5/2026 are read on import; the day list sorts 9:00 before 13:30; Nearby openings no longer crashes or skips visits with no neighborhood (2026-12-05).
 - Add visits one by one (with repeats), many at once in a paste-in table, or import calendar (.ics) files directly (2026-11-29).
 - NearNext is a portfolio demo: general clients (not pets), and `?demo=1` opens it with the sample week loaded (2026-11-29).
 - Map now follows the slider while you drag; hourly rain and temperature from the National Weather Service (2026-11-28).
