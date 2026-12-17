@@ -26,6 +26,8 @@ jobs:
       - name: Privacy check (pull request commits)
         if: github.event_name == 'pull_request'
         run: python privacy/scan.py --ci --commits "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: Privacy check self-test (pre-push regression tests)
+        run: python privacy/test_scan.py
       - name: Tests
         run: |
           pip install -r requirements.txt

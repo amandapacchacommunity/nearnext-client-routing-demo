@@ -16,7 +16,8 @@ It also checks commit metadata before a push: author and committer emails, and c
 Usage
   python3 privacy/scan.py                    every tracked and untracked (not ignored) file
   python3 privacy/scan.py --staged           what is about to be committed (pre-commit hook)
-  python3 privacy/scan.py --pre-push         what is about to be pushed (pre-push hook, reads stdin)
+  python3 privacy/scan.py --pre-push NAME URL  what is about to be pushed (pre-push hook, reads stdin).
+                                             Only commits the destination at URL already has are skipped.
   python3 privacy/scan.py --commits RANGE    commits in RANGE, e.g. origin/main..HEAD, or HEAD for all
   python3 privacy/scan.py --hash "Some Name" print a denylist line for a name without storing it in plain text
   --ci                                       no local denylist needed; findings are redacted in logs
@@ -67,7 +68,7 @@ RULES: list[tuple[str, re.Pattern, str]] = [
         r"|\b(?:door|gate|entry|access|alarm|buzzer|keypad|garage|building|lobby)\s*(?:code|combo|combination|pin)s?\b",
         re.I), "Access instructions (codes, keys, front-desk staff) must never be stored in Git."),
     ("personal-service", re.compile(
-        r"\bro[v]er\b|\bwag!|\bpe[t]s?\b|\bdo[g]s?\b|\bca[t]s?\b|\bpupp(?:y|ies)\b|\bkitt(?:en|ens|y)\b"
+        r"\bro[v]er\b|\bwag!|\bpe[t]s?\b|\bdo[g]s?\b|\bca[t]s?\b(?!-file)|\bpupp(?:y|ies)\b|\bkitt(?:en|ens|y)\b"
         r"|\bleas[h](?:es)?\b|\bkenne[l]s?\b|\blitte[r]\b|\bsitt(?:er|ers|ing)\b|\bdrop-?in(?:s)?\b"
         r"|\bgroom(?:er|ers|ing)\b|\bvet\b", re.I),
         "Present NearNext as a general client scheduling app: no service-platform or animal-care wording."),
@@ -213,8 +214,93 @@ def check_commit(sha: str, policy: Policy, report: Report):
         check_blob(path, data, policy, report, f"commit {short} {path}")
 
 
-def commits_in(rev_args: list[str]) -> list[str]:
-    return [c for c in git("rev-list", "--reverse", *rev_args).split() if c]
+def commits_in(rev_args: list[str], exclude: set[str] | frozenset = frozenset()) -> list[str]:
+    """Commits reachable from rev_args, oldest first, leaving out anything reachable from `exclude`."""
+    stdin = "".join(f"^{sha}\n" for sha in sorted(exclude))
+    out = subprocess.run(["git", "rev-list", "--reverse", *rev_args, "--stdin"], input=stdin.encode(),
+                         capture_output=True, check=True)
+    return [c for c in out.stdout.decode().split() if c]
+
+
+ZERO = re.compile(r"^0+$")
+
+
+def destination_tips(url: str | None) -> set[str] | None:
+    """Commit IDs at every ref of the push destination (branches, tags, pull refs), or None if unreadable.
+
+    This asks the destination itself, so other remotes, bundles and stale remote-tracking refs never count
+    as "already published".
+    """
+    if not url:
+        return None
+    try:
+        out = subprocess.run(["git", "ls-remote", url], capture_output=True, timeout=180)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return {line.split("\t", 1)[0] for line in out.stdout.decode().splitlines() if "\t" in line}
+
+
+def present_locally(shas: set[str]) -> set[str]:
+    """The subset of `shas` that name commits in this repository (others can't be used for exclusion)."""
+    shas = {s for s in shas if s and not ZERO.match(s)}
+    if not shas:
+        return set()
+    order = sorted(shas)
+    out = subprocess.run(["git", "cat-file", "--batch-check"], capture_output=True,
+                         input="".join(f"{s}^{{commit}}\n" for s in order).encode())
+    lines = out.stdout.decode().splitlines()
+    return {sha for sha, line in zip(order, lines) if not line.endswith("missing")}
+
+
+def is_ancestor(commit: str, tips: set[str]) -> bool:
+    return any(subprocess.run(["git", "merge-base", "--is-ancestor", commit, tip],
+                              capture_output=True).returncode == 0 for tip in tips)
+
+
+def commits_for_push(stdin_text: str, url: str | None, report: "Report") -> list[str]:
+    """Pick the commits a push would add to its destination, so they can be scanned.
+
+    Fails closed: if the destination can't be read, every commit being pushed is scanned (full history),
+    and if a ref update would add a commit the destination doesn't have while selecting nothing to scan,
+    the push is refused instead of passing with zero commits scanned.
+    """
+    updates = []
+    for line in stdin_text.splitlines():
+        parts = line.split()
+        if len(parts) != 4:
+            if line.strip():
+                report.add("push", "pre-push-input", "Unexpected pre-push input; refusing to guess.", line)
+            continue
+        local_ref, local_sha, remote_ref, remote_sha = parts
+        if ZERO.match(local_sha):
+            continue  # a branch or tag deletion sends no commits
+        updates.append((local_ref, local_sha, remote_ref, remote_sha))
+    if not updates:
+        return []
+
+    tips = destination_tips(url)
+    if tips is None:
+        report.warnings.append(
+            f"push: couldn't list the destination ({url or 'no URL given'}); scanning every commit being pushed.")
+        tips = set()
+    tips |= {u[3] for u in updates}  # what git itself says the destination ref points at
+    known = present_locally(tips)
+
+    selected: list[str] = []
+    for local_ref, local_sha, remote_ref, _ in updates:
+        try:
+            new = commits_in([local_sha], exclude=known)
+        except subprocess.CalledProcessError:
+            report.add(f"push {remote_ref}", "zero-scan", "Couldn't list the commits being pushed; refusing to push.")
+            continue
+        if not new and not is_ancestor(local_sha, known):
+            report.add(f"push {remote_ref}", "zero-scan",
+                       "No commits were selected for scanning, but the destination doesn't have this commit. "
+                       "Refusing to push unverified commits.")
+        selected += new
+    return selected
 
 
 # ---------------------------------------------------------------------------
@@ -259,11 +345,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.pre_push or args.commits:
         shas: list[str] = []
         if args.pre_push:
-            for line in sys.stdin.read().splitlines():
-                parts = line.split()
-                if len(parts) != 4 or set(parts[1]) == {"0"}:
-                    continue  # malformed, or a branch deletion
-                shas += commits_in([parts[1], "--not", "--remotes"])
+            # git runs the hook as: pre-push <remote name> <remote URL>; a push straight to a URL repeats it.
+            url = args.hook_args[1] if len(args.hook_args) > 1 else (args.hook_args[0] if args.hook_args else None)
+            shas = commits_for_push(sys.stdin.read(), url, report)
         else:
             shas = commits_in([args.commits])
         seen = set()

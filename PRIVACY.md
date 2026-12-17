@@ -48,8 +48,13 @@ sh privacy/install-hooks.sh
 ```
 
 - **pre-commit** scans what you are about to commit.
-- **pre-push** scans every commit that isn't on GitHub yet, **before anything is sent**: file contents,
-  author and committer emails, and commit messages.
+- **pre-push** scans every commit the push destination doesn't already have, **before anything is sent**: file
+  contents, author and committer emails, and commit messages. It asks the destination itself which commits it
+  has, so commits on other remotes, in bundles or in another clone are still scanned. If it can't reach the
+  destination it scans the whole history being pushed, and it refuses a push that would send new commits with
+  nothing scanned.
+- `python3 privacy/test_scan.py` checks the pre-push logic itself (multiple remotes, bundles, new branches,
+  unrelated histories) using throwaway repositories.
 - The GitHub Actions workflow runs the same check again, with findings redacted from public logs. It is a
   second line of defence only, because it runs after a push has already reached GitHub.
 
