@@ -1,0 +1,13 @@
+# Street addresses with a house number that may appear in code, docs, tests and sample data.
+# Only public, non-residential places. Anything else with a house number fails the privacy check.
+# Cross streets (e.g. "E 82nd St & 5th Ave") need no entry: they carry no house number.
+#
+# Add a line only for a public landmark or institution, never a home or a client's address.
+
+222 E 79th St      # NYPL Yorkville Library, Manhattan 10075
+328 E 67th St      # NYPL 67th Street Library, Manhattan 10065
+1465 York Ave      # NYPL Webster Library, Manhattan 10075
+200 Eastern Pkwy   # Brooklyn Museum, Brooklyn 11238
+1027 Flatbush Ave  # Kings Theatre, Brooklyn 11226
+36-01 35th Ave     # Museum of the Moving Image, Queens 11106
+1 Steinway Pl      # Steinway & Sons factory, Queens 11105

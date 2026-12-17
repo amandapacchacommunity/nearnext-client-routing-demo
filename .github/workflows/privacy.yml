@@ -1,0 +1,32 @@
+# Second line of defence. The first is the local pre-commit and pre-push hooks
+# (privacy/hooks), which run before anything leaves your computer.
+# Findings are redacted here (--ci) because workflow logs can be public.
+name: Privacy and tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Privacy check (files)
+        run: python privacy/scan.py --ci
+      - name: Privacy check (pull request commits)
+        if: github.event_name == 'pull_request'
+        run: python privacy/scan.py --ci --commits "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: Tests
+        run: |
+          pip install -r requirements.txt
+          python test_records.py

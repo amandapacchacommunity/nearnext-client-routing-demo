@@ -1,0 +1,10 @@
+# NearNext theme — styles Streamlit's built-in widgets (date pickers, focus rings,
+# toggles) to match the brand. Custom pieces live in brand.py.
+[theme]
+base = "light"
+primaryColor = "#2E5A4C"
+backgroundColor = "#F7F3EC"
+secondaryBackgroundColor = "#EFE8DC"
+textColor = "#1E2A27"
+font = "sans serif"
+

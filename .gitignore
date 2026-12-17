@@ -1,0 +1,34 @@
+__pycache__/
+*.pyc
+
+# Client data never goes into Git, not even a private repository (see PRIVACY.md).
+*.csv
+*.tsv
+*.ics
+*.vcf
+*.xlsx
+*.xls
+*.xlsm
+*.numbers
+*.ods
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.pkl
+*.pickle
+data/
+exports/
+backups/
+private/
+
+# Secrets and local settings
+.streamlit/secrets.toml
+.env
+.env.*
+credentials.json
+token.json
+
+# A private denylist belongs in ~/.config/nearnext/, never in a repository
+denylist.txt
+*.denylist

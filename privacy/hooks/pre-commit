@@ -1,0 +1,4 @@
+#!/bin/sh
+# NearNext: block commits that contain client data, addresses, access details or private terms.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec python3 "$root/privacy/scan.py" --staged

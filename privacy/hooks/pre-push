@@ -1,0 +1,5 @@
+#!/bin/sh
+# NearNext: scan every commit about to leave this computer (contents, author emails, messages).
+# Runs before anything reaches GitHub, so a failed check means nothing was sent.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec python3 "$root/privacy/scan.py" --pre-push "$@"
