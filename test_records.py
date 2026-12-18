@@ -143,6 +143,57 @@ def test_featured_day_keeps_the_recurring_dataset():
     assert len(later) > 9000
 
 
+def test_demo_clock_shows_a_day_in_progress():
+    """At the simulated mid-morning time: some visits done, one underway, the rest still to come."""
+    today = date(2026, 12, 17)
+    _, day = _featured(today)
+    from datetime import datetime, timedelta
+    items = [{"kind": "start", "point": geo.cross_street_point(*geo.parse_cross_street(sample_data.SAMPLE_START)),
+              "start": None, "end": None, "name": "Start of day"}]
+    for _, r in day.iterrows():
+        start = geo.parse_start(today, r["Start"])
+        items.append({"kind": "stop", "name": r["Client"], "point": geo.cross_street_point(*geo.parse_cross_street(r["Address"])),
+                      "start": start, "end": start + timedelta(minutes=int(r["Duration (min)"]))})
+    states = geo.now_state(items, datetime.combine(today, sample_data.DEMO_CLOCK), geo.PACES["Steady"])["states"][1:]
+    assert states.count("done") >= 3 and states.count("now") == 1
+    assert states.index("now") == states.count("done")
+    assert all(s in ("next", "later") for s in states[states.index("now") + 1:]) and len(states) - states.index("now") >= 6
+
+
+def test_demo_link_starts_a_labelled_simulated_clock_and_the_sample_button_does_not():
+    from streamlit.testing.v1 import AppTest
+    import os
+    app = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.py")
+    at = AppTest.from_file(app, default_timeout=180)
+    at.query_params["demo"] = "1"
+    at.run()
+    assert not at.exception
+    assert at.session_state["nn_sim_shift"] is not None
+    assert any("Simulated demonstration" in i.value for i in at.info)
+    plain = AppTest.from_file(app, default_timeout=180)
+    plain.run()
+    plain.button(key="sample_main").click().run()
+    assert not plain.exception
+    assert plain.session_state["nn_sim_shift"] is None
+    assert not any("Simulated" in i.value for i in plain.info)
+
+
+def test_featured_day_markers_sit_on_their_own_streets():
+    """No stop on the whole-day map is pushed aside to make room for another."""
+    import map_svg
+    today = date(2026, 12, 17)
+    _, day = _featured(today)
+    items = [{"kind": "start", "num": "", "name": "Start of day", "sub": "", "start": None, "end": None,
+              "point": geo.cross_street_point(*geo.parse_cross_street(sample_data.SAMPLE_START))}]
+    for i, r in day.iterrows():
+        s = geo.parse_start(today, r["Start"])
+        items.append({"kind": "stop", "num": str(i + 1), "name": r["Client"], "sub": r["Address"], "start": s, "end": s,
+                      "point": geo.cross_street_point(*geo.parse_cross_street(r["Address"]))})
+    layout = {}
+    map_svg.render(items, None, None, geo.PACES["Steady"], "evening", ["later"] * len(items), None, layout=layout)
+    assert all(v["x"] == v["ax"] and v["y"] == v["ay"] for v in layout["stops"].values())
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

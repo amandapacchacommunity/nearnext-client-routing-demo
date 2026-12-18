@@ -36,6 +36,14 @@ NY = ZoneInfo("America/New_York")  # the app server runs on UTC; your day runs o
 _today = datetime.now(NY).date()
 
 
+def _now_ny() -> datetime:
+    """New York time, without a time zone. In the ?demo=1 walkthrough the clock is shifted to a
+    simulated mid-morning and runs on from there; everywhere else it is the real time."""
+    now = datetime.now(NY).replace(tzinfo=None)
+    shift = st.session_state.get("nn_sim_shift")
+    return now + shift if shift is not None else now
+
+
 def _fmt_time(dt: datetime) -> str:
     return dt.strftime("%I:%M %p").lstrip("0")
 
@@ -189,6 +197,7 @@ def _load_sample():
     st.session_state["origin_input"] = sample_data.SAMPLE_START
     st.session_state["nn_sample"] = True
     st.session_state["nn_inquiry"] = None
+    st.session_state["nn_sim_shift"] = None  # real time unless the ?demo=1 walkthrough sets it
 
 
 # Portfolio link: ?demo=1 opens with the sample data (today's planned 12-appointment day) loaded, once per visit.
@@ -196,6 +205,9 @@ if str(st.query_params.get("demo", "")).lower() in ("1", "true", "yes") and not 
     st.session_state["_demo_loaded"] = True
     if st.session_state.appointments.empty:
         _load_sample()
+        # Simulated clock: open mid-morning with the day in progress, then run in real time.
+        st.session_state["nn_sim_shift"] = (datetime.combine(_today, sample_data.DEMO_CLOCK)
+                                            - datetime.now(NY).replace(tzinfo=None))
 
 # --------------------------------------------------------------------------
 # Sidebar
@@ -303,6 +315,7 @@ with st.sidebar:
             st.session_state["nn_rev"] = st.session_state.get("nn_rev", 0) + 1
             st.session_state["nn_inquiry"] = None
             st.session_state["nn_sample"] = False
+            st.session_state["nn_sim_shift"] = None
             st.session_state["_imported_file"] = None
             st.session_state["_import_note"] = ""
             st.session_state["uploader_gen"] = st.session_state.get("uploader_gen", 0) + 1
@@ -528,9 +541,16 @@ with left:
                 unsafe_allow_html=True)
     df = st.session_state.appointments.copy()
     if st.session_state.get("nn_sample") and not df.empty:
-        st.info("**Sample data:** fictional businesses near public landmarks. Today's 12 visits were planned "
-                "in three nearby groups; NearNext times the walks but doesn't reorder visits. "
-                "**Start over** in the side panel clears it.")
+        if st.session_state.get("nn_sim_shift") is not None:
+            st.info(f"**Simulated demonstration:** the clock starts at "
+                    f"{_fmt_time(datetime.combine(_today, sample_data.DEMO_CLOCK))} so you can see a day in progress, "
+                    "then runs on in real time. Drag the time slider under the map to explore the day. "
+                    "Fictional businesses near public landmarks; the 12 visits were planned in three nearby "
+                    "groups, and NearNext times the walks but doesn't reorder visits.")
+        else:
+            st.info("**Sample data:** fictional businesses near public landmarks. Today's 12 visits were planned "
+                    "in three nearby groups; NearNext times the walks but doesn't reorder visits. "
+                    "**Start over** in the side panel clears it.")
     if st.session_state.get("nn_unsaved") and not df.empty:
         n_unsaved = st.session_state["nn_unsaved"]
         sv1, sv2 = st.columns([1.7, 1])
@@ -607,7 +627,8 @@ with left:
             evening = map_style == "Evening"
             is_today = selected_day == _today
             live = is_today and follow
-            ns_now = geo.now_state(items, datetime.now(NY).replace(tzinfo=None), pace) if is_today else None
+            _simulated = is_today and st.session_state.get("nn_sim_shift") is not None
+            ns_now = geo.now_state(items, _now_ny(), pace) if is_today else None
             day_label = "Today" if is_today else f"{selected_day:%A} · {selected_day:%b} {selected_day.day}"
 
             if step >= 0:
@@ -623,7 +644,7 @@ with left:
             _hi = min(_day0 + timedelta(hours=23, minutes=55), max(_ends) + timedelta(minutes=30)) if _ends \
                 else _day0 + timedelta(hours=21)
             if is_today:  # keep "now" on the slider even before the first visit or after the last
-                _now = datetime.now(NY).replace(tzinfo=None, second=0, microsecond=0)
+                _now = _now_ny().replace(second=0, microsecond=0)
                 _lo, _hi = min(_lo, _now - timedelta(minutes=15)), max(_hi, _now + timedelta(minutes=15))
                 _lo, _hi = max(_lo, _day0), min(_hi, _day0 + timedelta(hours=23, minutes=55))
             _lo = _lo.replace(minute=_lo.minute - _lo.minute % 15)
@@ -632,18 +653,19 @@ with left:
                 """Step-by-step view: a still map zoomed on one walk."""
                 svg = map_svg.render(items, step, inquiry_pin, pace, "evening" if evening else "daylight",
                                      default_states(items, selected_day) if not is_today else
-                                     geo.now_state(items, datetime.now(NY).replace(tzinfo=None), pace)["states"],
+                                     geo.now_state(items, _now_ny(), pace)["states"],
                                      None)
                 st.markdown(brand.stage(svg, "", "", day_label, "", None, evening), unsafe_allow_html=True)
 
             def _live_panel():
                 """Whole-day view: the map follows the slider as you drag, with hourly weather."""
-                now = datetime.now(NY).replace(tzinfo=None)
+                now = _now_ny()
                 wx = weather.for_day(_weather_hours(), selected_day)
                 html = stage_component.build(
                     items, selected_day, _lo, _hi, pace, "evening" if evening else "daylight", inquiry_pin, wx,
                     is_today=is_today, follow=follow, now=now, day_label=day_label,
-                    rest_states=None if is_today else default_states(items, selected_day))
+                    rest_states=None if is_today else default_states(items, selected_day),
+                    live_label="SIMULATED" if _simulated else "LIVE")
                 components.html(html, height=620 if _is_phone() else 790, scrolling=False)
 
             if any(it["point"] for it in items):

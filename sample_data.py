@@ -12,13 +12,16 @@ pattern below: staggered 30-minute visits followed by travel, admin, or rest gap
 map and nearby-opening tools have useful examples.
 """
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 import pandas as pd
 
 import nearnext_geo as geo
 
 SAMPLE_START = "E 86th St & Lexington Ave"  # 86th St subway station
+
+# Opening time of the simulated clock for ?demo=1 visitors: four visits done, one underway.
+DEMO_CLOCK = time(10, 55)
 
 # (client, start, minutes, cross street, notes, flexibility, weekdays: Mon=0)
 # The day has several short visits with realistic buffers between them.
@@ -45,19 +48,20 @@ _PATTERN = [
 
 
 # Today's featured day: (client, start, minutes, cross street, neighborhood, notes, flexibility).
-# Planned so each group's walks fit the 10-minute gaps between its 25-minute visits.
+# Planned so each group's walks fit the 10-minute gaps between its 25-minute visits, and spaced so no
+# two stops share a spot on the whole-day map.
 FEATURED_DAY = [
     ("Quillmark Publishing", "08:00", 25, "E 65th St & 5th Ave", "Lenox Hill", "Near Temple Emanu-El", "Fixed"),
     ("Alder & Finch Studio", "08:35", 25, "E 66th St & Park Ave", "Lenox Hill", "Near the Park Avenue Armory", "±15 min"),
     ("Greyhaven Architects", "09:10", 25, "E 68th St & Lexington Ave", "Lenox Hill", "Near Hunter College", "±15 min"),
     ("Pinecrest Productions", "09:45", 25, "E 70th St & Park Ave", "Lenox Hill", "Near Asia Society", "Fixed"),
-    ("Bluestem Analytics", "10:45", 25, "E 86th St & 2nd Ave", "Yorkville", "Near the 86th St subway station", "Fixed"),
+    ("Bluestem Analytics", "10:45", 25, "E 84th St & York Ave", "Yorkville", "York Avenue corner", "Fixed"),
     ("Copperline Media", "11:20", 25, "E 87th St & 1st Ave", "Yorkville", "Near St. Joseph's Church", "±15 min"),
-    ("Halcyon Print Works", "11:55", 25, "E 89th St & 1st Ave", "Yorkville", "First Avenue corner", "±30 min"),
+    ("Halcyon Print Works", "11:55", 25, "E 86th St & 2nd Ave", "Yorkville", "Near the 86th St subway station", "±30 min"),
     ("Ironbark Ventures", "12:30", 25, "E 90th St & 2nd Ave", "Yorkville", "Near Ruppert Park", "Fixed"),
     ("Fernwood Consulting", "13:30", 25, "E 92nd St & Lexington Ave", "Carnegie Hill", "Near the 92nd Street Y", "±15 min"),
-    ("Eastgate Design Co.", "14:05", 25, "E 91st St & Park Ave", "Carnegie Hill", "Near the Brick Church", "Fixed"),
-    ("Northfield Collective", "14:40", 25, "E 91st St & 5th Ave", "Carnegie Hill", "Near Cooper Hewitt", "±30 min"),
+    ("Eastgate Design Co.", "14:05", 25, "E 89th St & Park Ave", "Carnegie Hill", "Park Avenue corner", "Fixed"),
+    ("Northfield Collective", "14:40", 25, "E 89th St & 5th Ave", "Carnegie Hill", "Near the Guggenheim Museum", "±30 min"),
     ("Dovetail Partners", "15:15", 25, "E 92nd St & 5th Ave", "Carnegie Hill", "Near the Jewish Museum", "Fixed"),
 ]
 

@@ -31,7 +31,7 @@ def _clock(dt: datetime) -> tuple[str, str]:
 
 def build(items, day, lo: datetime, hi: datetime, pace: float, theme: str, inquiry=None,
           weather: dict | None = None, is_today: bool = False, follow: bool = True,
-          now: datetime | None = None, day_label: str = "", rest_states=None) -> str:
+          now: datetime | None = None, day_label: str = "", rest_states=None, live_label: str = "LIVE") -> str:
     fr = map_svg.frame(items, None, inquiry)
     svgs, svg_index = [], {}
 
@@ -92,7 +92,7 @@ def build(items, day, lo: datetime, hi: datetime, pace: float, theme: str, inqui
 
     C = CHROME.get(theme, CHROME["evening"])
     data = {"svgs": svgs, "m": minutes, "cards": cards, "rest": rest_k, "now": now_index,
-            "live": bool(is_today and follow), "today": bool(is_today)}
+            "live": bool(is_today and follow), "today": bool(is_today), "liveLabel": live_label}
     lo_label, hi_label = _clock(lo), _clock(hi)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
@@ -186,7 +186,7 @@ function rest() {{
   if (D.today) {{
     const i = Math.max(0, Math.min(D.m.length - 1, D.now + Math.floor((Date.now() - t0) / 60000)));
     showMinute(i, mode === "live");
-    badge(mode === "live" ? "LIVE" : "", "");
+    badge(mode === "live" ? D.liveLabel : "", "");
   }} else {{
     if (D.rest !== null) setSvg(D.rest);
     you.style.display = "none"; pulse.style.display = "none";
