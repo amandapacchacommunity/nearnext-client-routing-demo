@@ -35,7 +35,8 @@ All demonstration data is fictional.
 - **Share your availability:** a link for clients showing where you'll be by block (e.g. “on 1st Ave between 87th & 88th St”) and your open windows. No names, addresses or notes, and nothing stored on a server: it's all inside the link.
 - **Weather:** hourly rain chance and temperature from the National Weather Service under the time slider, with an umbrella note on rainy walks.
 - **Look-ahead slider:** drag through the day like an hourly forecast (the map follows as you drag) to see where you'll be at any time; tap Now to return.
-- **Try it with sample data:** fictional businesses placed at public landmarks on the Upper East Side, with today included.
+- **Try it with sample data:** fictional businesses placed near public landmarks on the Upper East Side. Today is a planned sample day of 12 appointments, four each in Lenox Hill, Yorkville and Carnegie Hill; the rest of the three years follows a recurring weekly pattern. Opening the app with `?demo=1` loads it straight away.
+- **Stops stay in the order you schedule.** NearNext estimates walks and flags tight connections; it does not group appointments or reorder your day automatically.
 - **Help built in:** a short how-to, an ⓘ tip on every control, a CSV template download, and Start over to clear everything.
 - **Now card:** walking, with a client, or an open window with room for a nearby inquiry.
 - Accessible: text 4.5:1 and map marks 3:1 contrast or better, every stop also labelled Done/Now/Next/Later, and the pulse stops for reduced-motion settings.

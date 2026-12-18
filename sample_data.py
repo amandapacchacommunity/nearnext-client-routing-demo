@@ -1,10 +1,15 @@
 """Three years of fictional recurring appointments for the public NearNext demo.
 
-The clients are fictional businesses, and every location is a cross street at a public
-landmark (museums, libraries, parks, a transit hub), never a home or a real client.
-Any resemblance to a real business is coincidental. Appointments are intentionally
-staggered: many are 30-minute visits followed by travel, admin, or rest gaps, so the map
-and nearby-opening tools have useful examples.
+The clients are fictional businesses, and every location is a cross street near a public
+landmark (museums, libraries, parks, a transit hub) or a major avenue corner, never a home
+or a real client. Any resemblance to a real business is coincidental.
+
+Today is a featured sample day: 12 appointments that were planned by hand in three
+groups of four, in Lenox Hill, Yorkville and Carnegie Hill, with short walks inside each
+group and a longer walk uptown between groups. NearNext keeps visits in the order they are
+scheduled; it does not group or reorder them itself. Every other day uses the recurring
+pattern below: staggered 30-minute visits followed by travel, admin, or rest gaps, so the
+map and nearby-opening tools have useful examples.
 """
 
 from datetime import date, timedelta
@@ -39,10 +44,36 @@ _PATTERN = [
 ]
 
 
+# Today's featured day: (client, start, minutes, cross street, neighborhood, notes, flexibility).
+# Planned so each group's walks fit the 10-minute gaps between its 25-minute visits.
+FEATURED_DAY = [
+    ("Quillmark Publishing", "08:00", 25, "E 65th St & 5th Ave", "Lenox Hill", "Near Temple Emanu-El", "Fixed"),
+    ("Alder & Finch Studio", "08:35", 25, "E 66th St & Park Ave", "Lenox Hill", "Near the Park Avenue Armory", "±15 min"),
+    ("Greyhaven Architects", "09:10", 25, "E 68th St & Lexington Ave", "Lenox Hill", "Near Hunter College", "±15 min"),
+    ("Pinecrest Productions", "09:45", 25, "E 70th St & Park Ave", "Lenox Hill", "Near Asia Society", "Fixed"),
+    ("Bluestem Analytics", "10:45", 25, "E 86th St & 2nd Ave", "Yorkville", "Near the 86th St subway station", "Fixed"),
+    ("Copperline Media", "11:20", 25, "E 87th St & 1st Ave", "Yorkville", "Near St. Joseph's Church", "±15 min"),
+    ("Halcyon Print Works", "11:55", 25, "E 89th St & 1st Ave", "Yorkville", "First Avenue corner", "±30 min"),
+    ("Ironbark Ventures", "12:30", 25, "E 90th St & 2nd Ave", "Yorkville", "Near Ruppert Park", "Fixed"),
+    ("Fernwood Consulting", "13:30", 25, "E 92nd St & Lexington Ave", "Carnegie Hill", "Near the 92nd Street Y", "±15 min"),
+    ("Eastgate Design Co.", "14:05", 25, "E 91st St & Park Ave", "Carnegie Hill", "Near the Brick Church", "Fixed"),
+    ("Northfield Collective", "14:40", 25, "E 91st St & 5th Ave", "Carnegie Hill", "Near Cooper Hewitt", "±30 min"),
+    ("Dovetail Partners", "15:15", 25, "E 92nd St & 5th Ave", "Carnegie Hill", "Near the Jewish Museum", "Fixed"),
+]
+
+
+def featured_day(day: date) -> list[dict]:
+    """The planned 12-appointment sample day, dated for `day`."""
+    return [{
+        "Client": client, "Date": day.isoformat(), "Start": start, "Duration (min)": mins,
+        "Address": where, "Neighborhood": hood, "Notes": notes, "Flexibility": flex,
+    } for client, start, mins, where, hood, notes, flex in FEATURED_DAY]
+
+
 def sample_week(today: date) -> pd.DataFrame:
-    """Return three years of fictional recurring visits, starting today."""
-    rows = []
-    for offset in range(0, 3 * 365 + 1):
+    """Return three years of fictional visits, starting with today's featured day."""
+    rows = featured_day(today)
+    for offset in range(1, 3 * 365 + 1):
         d = today + timedelta(days=offset)
         for client, start, mins, where, notes, flex, days in _PATTERN:
             if d.weekday() in days:

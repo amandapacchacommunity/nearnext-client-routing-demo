@@ -191,7 +191,7 @@ def _load_sample():
     st.session_state["nn_inquiry"] = None
 
 
-# Portfolio link: ?demo=1 opens with the sample week already loaded (once per visit).
+# Portfolio link: ?demo=1 opens with the sample data (today's planned 12-appointment day) loaded, once per visit.
 if str(st.query_params.get("demo", "")).lower() in ("1", "true", "yes") and not st.session_state.get("_demo_loaded"):
     st.session_state["_demo_loaded"] = True
     if st.session_state.appointments.empty:
@@ -288,8 +288,8 @@ with st.sidebar:
 
     if st.session_state.appointments.empty:
         st.button("Try it with sample data", on_click=_load_sample, use_container_width=True,
-                  help="Load a sample week of visits to fictional businesses on the Upper East Side, with today included, "
-                       "to see how NearNext works. Start over clears it.")
+                  help="Load fictional visits on the Upper East Side. Today is a planned sample day: 12 appointments "
+                       "in Lenox Hill, Yorkville and Carnegie Hill. Start over clears it.")
 
     with st.popover("Start over…", use_container_width=True,
                     help="Clear every appointment and inquiry, then import or add again."):
@@ -528,8 +528,9 @@ with left:
                 unsafe_allow_html=True)
     df = st.session_state.appointments.copy()
     if st.session_state.get("nn_sample") and not df.empty:
-        st.info("You're looking at **sample data**: fictional businesses placed at public landmarks. "
-                "Use **Start over** in the side panel to clear it and bring in your own.")
+        st.info("**Sample data:** fictional businesses near public landmarks. Today's 12 visits were planned "
+                "in three nearby groups; NearNext times the walks but doesn't reorder visits. "
+                "**Start over** in the side panel clears it.")
     if st.session_state.get("nn_unsaved") and not df.empty:
         n_unsaved = st.session_state["nn_unsaved"]
         sv1, sv2 = st.columns([1.7, 1])
@@ -732,7 +733,7 @@ with left:
                                 "Your appointments will appear here once you add them or import a CSV."),
                     unsafe_allow_html=True)
         st.button("Try it with sample data", on_click=_load_sample, key="sample_main", type="primary",
-                  help="A made-up week of visits, with today included, so you can watch the live map.")
+                  help="Made-up visits, starting with a planned 12-appointment day today, so you can watch the live map.")
 
 # --------------------------------------------------------------------------
 # Find and change visits: narrow the list, pick one, change only what you want

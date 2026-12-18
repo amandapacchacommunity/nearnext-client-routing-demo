@@ -6,6 +6,7 @@ import pandas as pd
 
 import nearnext_geo as geo
 import records
+import sample_data
 
 
 def _df(rows):
@@ -103,6 +104,43 @@ def test_clean_address_variants():
     assert geo.clean_address("222 E 79th St Apt 4B, NY 10075") == "222 E 79th St, New York, NY 10075"
     assert geo.clean_address("222 E 79th St Fl 3, NY 10075") == "222 E 79th St, New York, NY 10075"
     assert geo.clean_address("328 E 67th St") == "328 E 67th St, Manhattan, New York, NY"
+
+
+def _featured(today=date(2026, 12, 17)):
+    df = sample_data.sample_week(today)
+    return df, df[df["Date"] == today.isoformat()].sort_values("Start").reset_index(drop=True)
+
+
+def test_featured_day_has_twelve_visits_four_per_neighborhood():
+    _, day = _featured()
+    assert len(day) == 12
+    assert list(day["Neighborhood"]) == ["Lenox Hill"] * 4 + ["Yorkville"] * 4 + ["Carnegie Hill"] * 4
+    assert day["Client"].is_unique
+
+
+def _mins(hhmm):
+    h, m = str(hhmm).split(":")
+    return int(h) * 60 + int(m)
+
+
+def test_featured_day_walks_fit_inside_each_group():
+    _, day = _featured()
+    pts = [geo.cross_street_point(*geo.parse_cross_street(a)) for a in day["Address"]]
+    for i in range(1, 12):
+        gap = _mins(day.at[i, "Start"]) - _mins(day.at[i - 1, "Start"]) - int(day.at[i - 1, "Duration (min)"])
+        walk, known = geo.walk_minutes(pts[i - 1], pts[i])
+        assert known and walk <= gap, (i, walk, gap)
+        same_group = day.at[i, "Neighborhood"] == day.at[i - 1, "Neighborhood"]
+        assert (walk <= 9) if same_group else (walk > 9), (i, walk)
+
+
+def test_featured_day_keeps_the_recurring_dataset():
+    today = date(2026, 12, 17)
+    df, _ = _featured(today)
+    later = df[df["Date"] > today.isoformat()]
+    assert later["Date"].nunique() == 3 * 365
+    assert later["Client"].nunique() == 18
+    assert len(later) > 9000
 
 
 if __name__ == "__main__":
